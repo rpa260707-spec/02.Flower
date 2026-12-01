@@ -82,6 +82,29 @@ async function readRows() {
   }
 }
 
+// 배송일 — index.html parseDeliverySchedule 과 같은 규칙(날짜만). 배송일 칸이 있으면 그것, 없으면 글에서 찾음.
+// 글(수신자 · 장소 · 메모)은 여기서 날짜만 읽고 밖으로 내보내지 않습니다.
+function deliveryDateOf(r, today) {
+  const p = (n) => String(n).padStart(2, '0');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(r?.deliveryDate || ''))) return String(r.deliveryDate);
+  const text = [r?.recipient, r?.memo, r?.message, r?.notice].filter(Boolean).join('\n');
+  if (!text.trim()) return '';
+  let y = null, mo = null, d = null, m;
+  if ((m = text.match(/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = text.match(/(?:^|[^\d])(\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})(?!\d)/))) { y = 2000 + +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = text.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/))) { mo = +m[1]; d = +m[2]; }
+  else if ((m = text.match(/(?:^|[^\d:])(\d{1,2})\s*[.\-\/]\s*(\d{1,2})(?!\d)(?!\s*[.\-\/]\s*\d)/))) { mo = +m[1]; d = +m[2]; }
+  if (!mo || !d || mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+  const t = new Date(today + 'T00:00:00Z');
+  if (y === null) {   // 연도가 없으면 오늘에서 가장 가까운 해
+    y = t.getUTCFullYear();
+    if ((Date.UTC(y, mo - 1, d) - t.getTime()) / 864e5 < -180) y += 1;
+  }
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return '';
+  return `${y}-${p(mo)}-${p(d)}`;
+}
+
 function kstToday() {
   const kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
   const p = (n) => String(n).padStart(2, '0');
@@ -117,6 +140,7 @@ export default async function handler(req, res) {
     const statuses = {};   // 상태별 건수 (라벨 기준)
 
     let recent7 = 0;
+    let upcoming = 0, nextUpcoming = '';   // 배송 예정(오늘 이후 · 배송완료 제외) — 화면 「다가오는 배송건」과 같은 규칙(11-30)
     let lastDate = '';
     let total = 0;
     let totalAmount = 0;
@@ -152,6 +176,11 @@ export default async function handler(req, res) {
 
       if (date >= weekAgo) recent7 += 1;
       if (date > lastDate) lastDate = date;
+
+      if (r?.status !== 'cancelled') {   // cancelled = 배송완료(코드와 라벨이 뒤집혀 있음)
+        const dd = deliveryDateOf(r, today);
+        if (dd && dd >= today) { upcoming += 1; if (!nextUpcoming || dd < nextUpcoming) nextUpcoming = dd; }
+      }
     }
 
     return res.status(200).json({
@@ -163,6 +192,8 @@ export default async function handler(req, res) {
       thisYear: years[thisYear] || { count: 0, amount: 0 },
       thisMonth: months[thisMonth] || { count: 0, amount: 0 },
       recent7,
+      upcoming,
+      nextUpcoming,
       lastDate,
       years,
       months,
