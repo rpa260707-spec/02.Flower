@@ -3813,7 +3813,15 @@ function closeModals(){ $$('.modal-bg').forEach(m=>m.classList.add('hidden')); }
    다만 "서울대병원(본관) 장례식장" 처럼 이름에 괄호가 있는 경우를 잘못 자르지 않도록,
    괄호 뒤가 주소처럼 보일 때(시·도·군·구·로·길·동이 들어갈 때)만 가릅니다. */
 function splitHallAddr(s){
-  const t = String(s || '').replace(/\s+/g, ' ').trim();
+  // 칸에 「빈소:」「주소:」 라벨까지 붙여 넣으면 본문에 「■ 빈소: 빈소:」로 두 번 찍혀서 라벨을 뗍니다.
+  const t = String(s || '').replace(/\s+/g, ' ').trim().replace(/^(?:빈\s*소\s*[:：]\s*)+/, '');
+  const j = t.search(/[(（]?\s*주\s*소\s*[:：]/);
+  if (j > 0) {
+    let addr = t.slice(j).replace(/^[(（]?\s*주\s*소\s*[:：]\s*/, '').trim();
+    // 「(주소: …)」로 감싼 경우만 끝 괄호를 뗍니다 — 주소 안의 (대흥동, …) 괄호는 살립니다.
+    if (/^[(（]/.test(t.slice(j)) && (addr.match(/[)）]/g) || []).length > (addr.match(/[(（]/g) || []).length) addr = addr.replace(/[)）]\s*$/, '').trim();
+    return { hall: t.slice(0, j).trim(), addr: addr };
+  }
   const i = t.search(/[(（]/);
   if (i <= 0) return { hall: t, addr: '' };
   const rest = t.slice(i).replace(/^[(（]/, '').replace(/[)）]\s*$/, '').trim();
