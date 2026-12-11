@@ -4275,9 +4275,14 @@ function fillRecipientForm(id){
   if (!cur) { box.value = recipientForm([]); box.focus(); return; }
   if (cur.indexOf('배 송 일') >= 0) { alert('이미 양식이 들어 있습니다.'); box.focus(); return; }
 
-  const sch = parseDeliverySchedule({ recipient: cur }) || {};
+  // 부고 메일이면 발인 날짜가 배송일로 잡히면 안 됩니다(화환은 발인 전에 가야 함) — 발인 줄은 빼고 날짜를 읽습니다.
+  const sch = parseDeliverySchedule({ recipient: cur.replace(/^.*발\s*인.*$/gm, '') }) || {};
+  // 「(주소: …)」 다음 줄 · 「연락처: 김영서(010-…)」 처럼 부고 메일 꼴은 BS 붙여넣기와 같은 해석을 씁니다.
+  const ob = parseObituary(cur);
+  const place = labelled(cur, RE_PLACE);
   const got = [kDate(sch.date), kTime(sch.time),
-               labelled(cur, RE_PLACE), labelled(cur, RE_TO), firstPhone(cur)];
+               place && ob.addr && place.indexOf(ob.addr) < 0 ? place + ' (' + ob.addr + ')' : place,
+               labelled(cur, RE_TO) || ob.name || '', firstPhone(cur)];
   const all = got.every(Boolean);
   box.value = recipientForm(got) + (all ? '' : '\n\n' + cur);
   box.focus();
