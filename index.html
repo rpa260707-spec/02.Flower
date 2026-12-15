@@ -1460,7 +1460,7 @@ padding-left:6px!important;
       <section class="kpis">
         <div class="card"><div class="card-title">전체 건수</div><div id="kpi-total" class="card-value blue">0</div></div>
         <div class="card card-amount" title="직원경조 = 거래처가 「임직원…」 · BS 근조화환 · 사유에 「임직원」 · 「부서명+이름_결혼」 꼴&#10;기관운영 = 그 밖(고객사 · 기관 · 임원실 발송 등)&#10;잘못 갈렸으면 관리메모에 [직원경조] 또는 [기관운영] 이라고 적으면 그쪽으로 셉니다"><div class="card-title">총 금액</div><div id="kpi-amount" class="card-value green">0</div>
-          <div class="kpi-split"><span><b>기관운영</b> <em id="kpi-amt-org">0</em> <small id="kpi-cnt-org"></small></span><span><b>직원경조</b> <em id="kpi-amt-emp">0</em> <small id="kpi-cnt-emp"></small></span></div></div>
+          <div class="kpi-split"><span><b>기관운영</b> <em id="kpi-amt-org">0</em> <small id="kpi-cnt-org"></small></span><span><b>직원경조</b> <em id="kpi-amt-emp">0</em> <small id="kpi-cnt-emp"></small></span><span id="kpi-bud" title=""><small id="kpi-bud-txt"></small></span></div></div>
         <div class="card"><div class="card-title">배송 요청</div><div id="kpi-completed" class="card-value blue">0</div></div>
         <div class="card"><div class="card-title">배송중</div><div id="kpi-processing" class="card-value yellow">0</div></div>
         <div class="card"><div class="card-title">배송 준비</div><div id="kpi-pending" class="card-value purple">0</div></div>
@@ -1542,6 +1542,7 @@ padding-left:6px!important;
             <div class="sidebar-section gwcopy">
               <h3>결재 양식에 붙여넣기 <span class="hint" style="font-weight:400">누르면 복사</span></h3>
               <div class="gw-chips">
+                <button type="button" data-gw="title" class="wide">제목 — 화환배송신청서_…</button>
                 <button type="button" data-gw="item">1 품목명</button>
                 <button type="button" data-gw="price">2 단가</button>
                 <button type="button" data-gw="client">3 거래처명</button>
@@ -1563,12 +1564,14 @@ padding-left:6px!important;
               (function(){
                 const val = (id) => { const e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; };
                 const get = {
+                  // 결재 제목 — 「화환배송신청서_임직원(비에스)_김동철」 꼴. 거래처명(받는 곳) 칸을 붙입니다.
+                  title: () => { const c = val('d-client') || val('d-reason'); return c ? '화환배송신청서_' + c.replace(/\s*\n+\s*/g, ' ') : ''; },
                   item: () => val('d-item'),
                   price: () => { const n = Number(val('d-price')); return n ? n.toLocaleString('ko-KR') + '원' : ''; },
                   client: () => val('d-client'),
                   reason: () => val('d-reason'),
                   relation: () => val('d-relation'),
-                  recipient: () => val('d-recipient'),
+                  recipient: () => (typeof gwRecipientText === 'function' ? gwRecipientText(val('d-recipient')) : val('d-recipient')),
                   message: () => val('d-message')
                 };
                 function fallbackCopy(t){
@@ -2198,6 +2201,9 @@ padding-left:6px!important;
           <li style="margin-top:6px"><b>지원 여부 · 대상</b> — 휴가 · 휴직 업무처리지침 <b>&lt;별표 2&gt;</b>
             (위 「화환 발주 대상」 표)</li>
           <li><b>단가</b> — 화환은 <b>75,000원</b>(업무추진비 성격 · 업무매뉴얼 제5장), 임직원 부고 BS 근조화환은 <b>70,000원</b>입니다. 품목을 고르면 자동으로 들어갑니다</li>
+          <li style="margin-top:6px"><b>예산(2026)</b> — <b>기관운영화환 12,000,000원</b> · <b>직원경조화환 18,000,000원</b>(<b>BS 상조용품비 포함</b>).
+            <b>2027</b> — 기관운영화환 95,000원 × 10건 × 12개월 = <b>11,400,000원</b> · 직원경조화환 95,000원 × 15명 × 12개월 = <b>17,100,000원</b>(둘 다 감액).
+            <span class="art-eg">첫 화면 「총 금액」 카드의 직원경조 집행률은 <b>이 화면에 등록된 화환 금액만</b> 셉니다 — BS 상조용품비는 여기에 등록되지 않으므로 실제 집행은 그만큼 더 높습니다.</span></li>
         </ul>
       </div>
     </div>
@@ -3422,6 +3428,14 @@ function renderUpcoming(){
 
 // 예산 구분 (12-01) — 'emp' 직원경조화환(임직원 경조사) / 'org' 기관운영화환(고객사 · 기관 · 임원실 발송)
 //   관리메모에 [직원경조] · [기관운영] 이 있으면 그것이 우선입니다 (자동 분류가 틀렸을 때)
+// 직원경조화환 연간 예산 (12-01 사용자) — BS 상조용품비 포함. 용품비는 이 화면에 등록되지 않으니 집행률은 화환분만입니다
+//   연도별 · 원. 근거 = 지출예산 산출내역 「연구원공통비용(공통)」 줄 — 8250009 기관운영화환 2026 12,000,000 / 직원경조화환 2026 18,000,000(상조용품 포함)
+//   2027 기관운영 = 95천원 × 10건 × 12개월 = 11,400천원 · 직원경조 = 95천원 × 15명 × 12개월 = 17,100천원 (둘 다 감액)
+//   ※ 공공사업팀(수익) 1,800,000 은 그 팀 예산이라 여기 넣지 않음. 해마다 새 예산을 받으면 이 표에 한 줄만 더하면 됩니다
+const BUDGETS = {
+  2026: { org: 12000000, emp: 18000000 },
+  2027: { org: 11400000, emp: 17100000 }
+};
 function budgetKind(r){
   const memo = String(r.memo || '');
   if(/\[\s*직원경조\s*\]/.test(memo)) return 'emp';
@@ -3449,7 +3463,20 @@ function renderSummary(){
   state.data.forEach(r => { const k = budgetKind(r); split[k][0] += num(r.price); split[k][1]++; });
   if($('#kpi-amt-org')){
     $('#kpi-amt-org').textContent = money(split.org[0]); $('#kpi-cnt-org').textContent = split.org[1] + '건';
-    $('#kpi-amt-emp').textContent = money(split.emp[0]); $('#kpi-cnt-emp').textContent = split.emp[1] + '건';
+    $('#kpi-amt-emp').textContent = money(split.emp[0]);
+    $('#kpi-cnt-emp').textContent = split.emp[1] + '건';
+    // 예산 대비 — 올해 예산이 있으면 올해 신청분만 셉니다(목록이 해를 넘겨 쌓여도 집행률이 부풀지 않게)
+    const yr = new Date().getFullYear(), bud = BUDGETS[yr] || {};
+    const used = { org:0, emp:0 };
+    state.data.forEach(r => { if(rowMonth(r).slice(0,4) === String(yr)) used[budgetKind(r)] += num(r.price); });
+    const pct = (k) => bud[k] ? (used[k] / bud[k] * 100).toFixed(1) + '%' : '예산 미정';
+    if($('#kpi-bud-txt')){
+      // 예산액이 눈에 보이게 (12-07 사용자) — 「2026 예산 기관 1,200만 56.5% · 직원 1,800만 28.9%」. 1월 1일이 되면 BUDGETS[새해] 로 저절로 바뀝니다
+      const man = (v) => (v / 10000).toLocaleString('ko-KR') + '만';
+      const part = (k, nm) => nm + ' ' + (bud[k] ? man(bud[k]) + ' <b style="color:#0f172a">' + pct(k) + '</b>' : '<b style="color:#0f172a">예산 미정</b>');
+      $('#kpi-bud-txt').innerHTML = yr + ' 예산 ' + part('org', '기관') + ' · ' + part('emp', '직원');
+      $('#kpi-bud').title = yr + '년 예산 — 기관운영화환 ' + (bud.org ? money(bud.org) + '원' : '미정') + ' / 직원경조화환 ' + (bud.emp ? money(bud.emp) + '원(BS 상조용품비 포함 · 용품비는 이 화면에 없어 화환분만 셈)' : '미정');
+    }
   }
   renderStatusBarChart('#status-chart');
  renderItemChart();
@@ -4248,6 +4275,31 @@ const RE_TO    = /(?:^|\n)\s*[-•*]?\s*(?:수\s*신\s*자|받는\s*분|받는\s
 function firstPhone(t){
   const m = String(t || '').match(/(0\d{1,2})[-.\s]?(\d{3,4})[-.\s]?(\d{4})/);
   return m ? `${m[1]}-${m[2]}-${m[3]}` : '';
+}
+
+/* 결재 양식 복사용 (12-15) — 칸에 한 줄로 적힌 글
+   「봉황장례문화원 101호 특실 (전남 목포시 삼학로 154) 김동철 010-4941-4731」도
+   배 송 일 · 시 간 · 배송장소 · 수 신 자 · 연 락 처 다섯 줄로 나눠 복사합니다.
+   이미 양식 꼴이면 그대로. 라벨이 있으면 라벨을, 없으면 전화번호 바로 앞 이름을 수신자로 봅니다. */
+function gwRecipientText(t){
+  t = String(t || '').trim();
+  if (!t || t.indexOf('배 송 일') >= 0) return t;
+  const sch = parseDeliverySchedule({ recipient: t }) || {};
+  const phone = firstPhone(t);
+  let to = labelled(t, RE_TO);
+  let place = labelled(t, RE_PLACE);
+  const pm = t.match(/(0\d{1,2})[-.\s]?(\d{3,4})[-.\s]?(\d{4})/);
+  if (!to && pm) {
+    const nm = t.slice(0, pm.index).match(/([가-힣]{2,4})\s*[:：,]?\s*$/);
+    if (nm) to = nm[1];
+  }
+  if (!place) {
+    let rest = t;
+    if (pm) rest = rest.slice(0, pm.index) + rest.slice(pm.index + pm[0].length);
+    if (to) { const k = rest.lastIndexOf(to); if (k >= 0) rest = rest.slice(0, k) + rest.slice(k + to.length); }
+    place = rest.split('\n').map((s) => s.trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ').replace(/[,\s]+$/, '');
+  }
+  return recipientForm([kDate(sch.date), kTime(sch.time), place, to, phone]);
 }
 
 /* [양식] 단추 · 붙여넣기 — 빈 칸이면 틀만 넣고,
