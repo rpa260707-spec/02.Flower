@@ -1379,6 +1379,7 @@ padding-left:6px!important;
   .up-day{border:1px solid #e9eef6;border-radius:14px;padding:10px 12px;margin-bottom:10px;background:#fbfdff}
   .up-day.up-today{border-color:#fecdd3;background:#fff5f6}
   .up-day.up-soon{border-color:#fed7aa;background:#fffaf4}
+  .up-day.up-over{border-color:#fca5a5;background:#fef2f2}.up-day.up-over .up-daytitle{color:#b91c1c;font-size:13px}
   .up-dayhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px}
   .up-daytitle{font-size:14px;font-weight:950;color:#0f172a}
   .up-daycount{font-size:12px;font-weight:900;color:var(--muted);white-space:nowrap}
@@ -3347,14 +3348,17 @@ function parseDeliverySchedule(r){
 
 function upcomingList(){
   const today = new Date(); today.setHours(0,0,0,0);
-  const list = []; let unknown = 0;
+  const list = [], overdue = []; let unknown = 0;
   state.data.forEach(r => {
     if(r.status === 'cancelled') return;              // 배송완료는 제외
     const s = parseDeliverySchedule(r);
-    if(!s){ unknown++; return; }
-    if(new Date(s.date + 'T00:00:00') < today) return; // 지난 건 제외
+    // 12-17 — 「다가오는 2건인데 배송요청이 8건?」: 배송일이 지났는데 아직 배송요청(completed)인 건 · 날짜를 못 읽은 배송요청 건을 따로 모아 맨 위에 보여 줍니다
+    if(!s){ unknown++; if(r.status === 'completed') overdue.push({ row:r, date:'', time:'' }); return; }
+    if(new Date(s.date + 'T00:00:00') < today){ if(r.status === 'completed') overdue.push({ row:r, date:s.date, time:s.time }); return; }
     list.push({ row:r, date:s.date, time:s.time });
   });
+  overdue.sort((a,b) => (a.date || '0').localeCompare(b.date || '0'));
+  list.overdue = overdue;
   list.sort((a,b) => a.date === b.date
     ? (a.time || '99:99').localeCompare(b.time || '99:99')
     : a.date.localeCompare(b.date));
@@ -3382,11 +3386,19 @@ function renderUpcoming(){
   if(badge) badge.textContent = `${list.length}건`;
   const note = $('#upcoming-note');
   if(note) note.textContent = unknown ? `배송일을 못 읽은 건 ${unknown}건` : '';
+  const od = list.overdue || [];
+  const odHtml = od.length ? `<div class="up-day up-over"><div class="up-dayhead"><span class="up-daytitle">배송일이 지났는데 아직 「배송요청」 · 날짜 없음 — 끝났으면 상태를 「배송완료」로 바꿔 주세요</span><span class="up-daycount">${od.length}건</span></div><div class="up-rows">`
+    + od.map(x => { const r = x.row, who = String(r.client || r.reason || '').split('\n')[0].split(',')[0].trim();
+        return `<button type="button" class="up-row" data-id="${r.id}"><span class="up-time na">${escapeHtml(x.date ? x.date.slice(5).replace('-', '/') : '날짜?')}</span>`
+          + `<span class="up-item">${escapeHtml(r.item || '-')}</span><span class="up-who${who ? '' : ' na'}">${escapeHtml(who || '업체명 미기재')}</span>`
+          + `<span class="up-place">${escapeHtml(x.date ? '배송일 ' + x.date + ' 지남' : '수신자및장소에서 배송일을 못 읽음')}</span>`
+          + `<span class="status s-${escapeHtml(r.status)}">${escapeHtml(statusLabel(r.status))}</span></button>`; }).join('') + `</div></div>` : '';
 
   if(!list.length){
-    box.innerHTML = `<div class="up-empty">예정된 배송건이 없습니다.`
+    box.innerHTML = odHtml + `<div class="up-empty">예정된 배송건이 없습니다.`
       + (unknown ? `<br>「수신자및장소」에서 배송일을 찾지 못한 건이 ${unknown}건 있습니다.` : '')
       + `</div>`;
+    box.querySelectorAll('.up-row').forEach(b => b.addEventListener('click', () => openDetail(Number(b.dataset.id))));
     return;
   }
 
@@ -3420,6 +3432,7 @@ function renderUpcoming(){
       + `<span class="up-daycount">${g.length}건</span></div>`
       + `<div class="up-rows">${rows}</div></div>`;
   }).join('');
+  box.insertAdjacentHTML('afterbegin', odHtml);
 
   box.querySelectorAll('.up-row').forEach(b => {
     b.addEventListener('click', () => openDetail(Number(b.dataset.id)));
