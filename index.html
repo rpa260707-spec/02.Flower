@@ -1743,7 +1743,10 @@ padding-left:6px!important;
         <h2>신규 화환 추가</h2>
         <p class="hint">대시보드에서 새 화환 배송 건을 추가합니다. 등록하면 서버에 자동 저장되며, 엑셀 파일은 [배송현황 저장]으로 내려받습니다.</p>
       </div>
-      <button class="btn ghost small close-modal">닫기</button>
+      <div style="display:flex;gap:6px;align-items:flex-start">
+        <button class="btn ghost small" id="add-open-guide" type="button">지원 지침</button>
+        <button class="btn ghost small close-modal">닫기</button>
+      </div>
     </div>
 
     <div class="modal-grid">
@@ -1803,9 +1806,9 @@ padding-left:6px!important;
           </div>
         </div>
         <div class="modal-grid">
-          <div><label>빈소</label><input id="bs-funeral" placeholder="예: 의정부백병원장례식장 1호실 (경기도 의정부시 금신로322)"></div>
-          <div><label>받는분(연락처)</label><input id="bs-recipient" placeholder="예: 안광호  010-9969-3905"></div>
-          <div><label>故고인</label><input id="bs-deceased" placeholder="예: 故 안병화 (85세/남) 2026년 03월 19일 별세"></div>
+          <div><label>빈소</label><input id="bs-funeral" placeholder="예: ○○병원장례식장 1호실 (○○도 ○○시 ○○로 123)"></div>
+          <div><label>받는분(연락처)</label><input id="bs-recipient" placeholder="예: 홍길동  010-0000-0000"></div>
+          <div><label>故고인</label><input id="bs-deceased" placeholder="예: 故 홍○○ (85세/남) 2026년 03월 19일 별세"></div>
           <div><label>수량</label><input id="bs-qty" type="text" value="화환,근조기2개,용품" placeholder="예: (화환 70,000, 용품, 근조기)"></div>
         </div>
       </div>
@@ -1899,7 +1902,7 @@ padding-left:6px!important;
         <h2>직원 경조사 행정처리 안내표</h2>
         <p class="hint">휴가 · 휴직 업무처리지침 (2026.03.01) &lt;별표 2&gt; · 금액 단위 : 만원</p>
       </div>
-      <button class="btn ghost small close-modal" type="button">닫기</button>
+      <button class="btn ghost small" id="guide-close" type="button">닫기</button>
     </div>
 
     <div class="guide-tabs">
@@ -3848,7 +3851,7 @@ function closeDetailSidebar(){ currentDetailId=null; $('#sidebar-content')?.clas
 function closeModals(){ $$('.modal-bg').forEach(m=>m.classList.add('hidden')); }
 
 /* 빈소 칸을 「장례식장+호실」과 「주소」로 가릅니다.
-   주소 안에 또 괄호가 들어가는 일이 흔해서(예: 경기도 의정부시 금신로322 (신곡동))
+   주소 안에 또 괄호가 들어가는 일이 흔해서(예: ○○도 ○○시 ○○로 123 (○○동))
    끝 괄호를 짝 맞춰 떼는 대신 첫 괄호에서 자릅니다.
    다만 "서울대병원(본관) 장례식장" 처럼 이름에 괄호가 있는 경우를 잘못 자르지 않도록,
    괄호 뒤가 주소처럼 보일 때(시·도·군·구·로·길·동이 들어갈 때)만 가릅니다. */
@@ -3863,10 +3866,10 @@ function splitHallAddr(s){
 
 /* BS 에 보내는 본문 — 업체가 받는 형식 그대로 만듭니다.
 
-     ■ 빈소: 의정부백병원장례식장 1호실
-     경기도 의정부시 금신로322 (신곡동)
-     ■ 받는분(연락처):안광호  010-9969-3905
-     ■고인  故 안병화 (85세/남)
+     ■ 빈소: ○○병원장례식장 1호실
+     ○○도 ○○시 ○○로 123 (○○동)
+     ■ 받는분(연락처):홍길동  010-0000-0000
+     ■고인  故 홍○○ (85세/남)
      2026년 03월 19일 별세
      ■ 수량:(화환 70,000, 용품, 근조기)
 
@@ -4077,10 +4080,10 @@ function parseObituary(src) {
     o.title = o.former ? '' : (m[3] || '').trim();
   }
   /* ── BS 양식(업체가 쓰는 꼴)도 읽습니다 ──
-       ■ 빈소: 의정부백병원장례식장 1호실
-       경기도 의정부시 금신로322 (신곡동)
-       ■ 받는분(연락처):안광호  010-9969-3905
-       ■고인  故 안병화 (85세/남)
+       ■ 빈소: ○○병원장례식장 1호실
+       ○○도 ○○시 ○○로 123 (○○동)
+       ■ 받는분(연락처):홍길동  010-0000-0000
+       ■고인  故 홍○○ (85세/남)
        2026년 03월 19일 별세
        ■ 수량:(화환 70,000, 용품, 근조기)
      인재경영팀 메일과 칸 이름이 달라 따로 찾습니다. 위에서 이미 찾은 값은 덮어쓰지 않습니다. */
@@ -4089,7 +4092,7 @@ function parseObituary(src) {
   m = t.match(/받는\s*분[^:：\n]*[:：]\s*([가-힣]{2,4})\s*[(（]?\s*(01[016-9][-\s.]?\d{3,4}[-\s.]?\d{4})/);
   if (m) { if (!o.name) o.name = m[1]; if (!o.phone) o.phone = m[2].replace(/[\s.]/g, '-'); }
 
-  // 고인 : "■고인  故 안병화 (85세/남)" — 나이·성별이 붙어 있으면 그대로 둡니다
+  // 고인 : "■고인  故 홍○○ (85세/남)" — 나이·성별이 붙어 있으면 그대로 둡니다
   if (!o.deceased) {
     m = t.match(/故\s*([가-힣]{2,5})\s*(?:님)?\s*([(（][^)）\n]*[)）])?/);
     if (m) o.deceased = (m[1] + (m[2] ? ' ' + m[2].replace(/\s+/g, '') : '')).trim();
@@ -4135,7 +4138,7 @@ function fillBsFromObituary() {
   };
 
   const done = [];
-  // 고인 — 「故 안병화 (85세/남)」 뒤에 별세일을 붙여 둡니다. BS 본문에서 줄이 나뉩니다.
+  // 고인 — 「故 홍○○ (85세/남)」 뒤에 별세일을 붙여 둡니다. BS 본문에서 줄이 나뉩니다.
   if (put('bs-deceased', o.deceased ? ('故 ' + o.deceased + (o.died ? ' ' + o.died : '')) : '')) done.push('고인');
   // 빈소에 주소를 괄호로 같이 넣습니다. 업체 본문에서는 splitHallAddr 이 줄을 나눕니다.
   if (put('bs-funeral', o.hall ? (o.hall + (o.addr ? ' (' + o.addr + ')' : '')) : '')) done.push('빈소');
@@ -5020,8 +5023,12 @@ $$('.close-modal').forEach(b=>b.addEventListener('click',closeModals));
 $('#open-guide')?.addEventListener('click', ()=>{
   $('#guide-modal').classList.remove('hidden');
 });
+/* 12-22 등록 창 위에서도 지침을 열 수 있게 — 지침 창만 닫습니다(아래 등록 창은 그대로) */
+const closeGuide = () => $('#guide-modal').classList.add('hidden');
+$('#add-open-guide')?.addEventListener('click', ()=>{ $('#guide-modal').classList.remove('hidden'); });
+$('#guide-close')?.addEventListener('click', closeGuide);
 $('#guide-modal')?.addEventListener('click', e=>{
-  if(e.target.id === 'guide-modal') closeModals();      /* 바깥 영역 클릭 시 닫기 */
+  if(e.target.id === 'guide-modal') closeGuide();      /* 바깥 영역 클릭 시 닫기 */
 });
 $$('.guide-tab').forEach(tab=>{
   tab.addEventListener('click', ()=>{
@@ -5031,7 +5038,7 @@ $$('.guide-tab').forEach(tab=>{
   });
 });
 document.addEventListener('keydown', e=>{
-  if(e.key === 'Escape' && !$('#guide-modal').classList.contains('hidden')) closeModals();
+  if(e.key === 'Escape' && !$('#guide-modal').classList.contains('hidden')) closeGuide();
 });
 $$('.close-kakao-modal').forEach(b=>b.addEventListener('click',closeKakaoModal));
 $('#kakao-modal').addEventListener('click', e=>{ if(e.target.id === 'kakao-modal') return; });
