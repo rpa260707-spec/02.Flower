@@ -1453,6 +1453,7 @@ padding-left:6px!important;
           <button id="add-delivery" class="btn success edit-only">신규 등록</button>
           <button id="export-data" class="btn edit-only">현황 저장</button>
           <span class="readonly-notice">조회 전용 계정입니다 (수정 불가)</span>
+          <a class="btn ghost edit-only" href="status.html" target="_blank" rel="noopener" style="text-decoration:none">신청 확인 목록</a>
           <button id="export-log" class="btn ghost">변경이력 다운로드</button>
           <button id="refresh-data" class="btn ghost small">서버 새로고침</button>
         </div>
@@ -1690,15 +1691,15 @@ padding-left:6px!important;
               <div class="sidebar-actions edit-only"><button id="delete-detail" class="btn red" type="button">삭제</button><button id="save-detail" class="btn" type="button">저장</button></div>
             </div>
             <div id="kakao-resend-wrap" style="margin-top:10px;display:none">
-  <button id="kakao-resend" ...>📨 카카오 배송 안내 다시 보내기</button>
+  <button id="kakao-resend" class="btn kakao" type="button" style="width:100%;padding:11px 14px">카카오 배송 안내 다시 보내기</button>
 </div>
             <div class="sidebar-section" id="photo-sec">
               <h3>배송 사진</h3>
               <div id="photo-list" style="display:flex;flex-wrap:wrap;gap:8px"></div>
               <p id="photo-empty" style="font-size:12px;color:#64748b;margin:6px 0">올린 사진이 없습니다. 사진은 전략구매팀만 봅니다(리본에 이름이 있어서).</p>
               <div class="edit-only" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
-                <label class="btn" style="cursor:pointer">사진 올리기<input id="photo-file" type="file" accept="image/*" multiple hidden></label>
-                <button id="photo-mail" class="btn" type="button">수요부서 안내 메일 복사</button>
+                <label class="btn" style="cursor:pointer;display:inline-flex;align-items:center;margin:0;font-size:14px;color:#fff">사진 올리기<input id="photo-file" type="file" accept="image/*" multiple hidden></label>
+                <button id="photo-mail" class="btn ghost" type="button" style="font-size:14px">수요부서 안내 메일 복사</button>
               </div>
               <p style="font-size:12px;color:#64748b;margin:6px 0 0">올린 뒤 <b>저장</b>을 눌러야 이 건에 붙습니다. 「메일 복사」는 안내문과 작은 사진을 복사합니다 — 그룹웨어 메일 본문에 붙여넣으세요.</p>
             </div>
@@ -3439,8 +3440,11 @@ function renderUpcoming(){
       // 거래처/발송사유 칸이 「누가 · 무슨 일로」를 담습니다.
       // 첫 줄의 첫 조각만 씁니다 — 「결혼(11/1)」 같은 괄호 안 날짜는 건드리지 않습니다.
       const who = String(r.client || r.reason || '').split('\n')[0].split(',')[0].trim();
+      // 시각을 못 읽었으면 「시 간 :」 줄 글을 그대로(즉시 · 가능한 빠른시간 내 → 즉시). 그것도 없을 때만 시간미정.
+      const tTxt = ((String(r.recipient || '').match(/시\s*간\s*[:：]\s*([^\n]+)/) || [])[1] || '').trim();
+      const tLabel = x.time || (tTxt ? (/즉시|빠른|바로|asap/i.test(tTxt) ? '즉시' : tTxt.slice(0, 8)) : '');
       return `<button type="button" class="up-row" data-id="${r.id}">`
-        + `<span class="up-time${x.time ? '' : ' na'}">${escapeHtml(x.time || '시간미정')}</span>`
+        + `<span class="up-time${tLabel ? '' : ' na'}">${escapeHtml(tLabel || '시간미정')}</span>`
         + `<span class="up-item">${escapeHtml(r.item || '-')}</span>`
         + `<span class="up-who${who ? '' : ' na'}" title="${escapeHtml(who || '')}">${escapeHtml(who || '업체명 미기재')}</span>`
         + `<span class="up-place">${escapeHtml(place)}</span>`
@@ -4089,6 +4093,8 @@ function buildApplicantMessage(row){
   lines.push('품목 : ' + item + (row.qty ? ' ' + row.qty : ''));
   if (when) lines.push('배송 예정 : ' + when);
   lines.push('');
+  // 12-29 — 그 건만 보이는 신청 확인 주소(열쇠 k). 안내 창을 연 순간 만든 열쇠를 씁니다.
+  if (row === currentKakaoRow && currentKakaoKey) lines.push('진행 확인 : https://fiti-dept-portal.vercel.app/flower?k=' + currentKakaoKey);
   lines.push('문의 : 전략구매팀 구매담당자(사내 메신저)');
   return lines.join('\n');
 }
@@ -4133,7 +4139,8 @@ function sendKakaoShare(){
   // ※ 카카오 개발자 콘솔 「플랫폼 > Web 사이트 도메인」에 이 주소가 등록돼 있어야 단추가 이리로 갑니다.
   // 12-29 — 그 건만 보이게: 열쇠(k)는 날짜 · 품목 · 수신자 글의 해시. 열쇠 없이는 목록이 안 나옵니다.
   const doc = currentKakaoKey ? '?k=' + currentKakaoKey : '';
-  const statusUrl = 'https://fiti-dept-portal.vercel.app/flower' + doc;
+  // 카카오는 콘솔에 등록된 도메인만 단추 주소로 씁니다 → 등록된 이 사이트의 /flower 로 보내고, vercel.json 이 08 수요부서 포털 /flower 로 넘깁니다(?k= 그대로).
+  const statusUrl = 'https://flower-delivery-dashboard-nu.vercel.app/flower' + doc;
   const payload = {
     objectType: 'text',
     text: message,

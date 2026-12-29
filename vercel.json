@@ -1,0 +1,5 @@
+{
+  "redirects": [
+    { "source": "/flower", "destination": "https://fiti-dept-portal.vercel.app/flower", "permanent": false }
+  ]
+}

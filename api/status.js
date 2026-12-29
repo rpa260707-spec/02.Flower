@@ -151,12 +151,18 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Headers', 'x-status-key');
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'GET') return res.status(405).json({ success: false });
-  // 전체 목록 — 17 「화환 신청 확인(관리)」 전용. Vercel 환경변수 STATUS_LIST_KEY 와 머리글 x-status-key 가 같아야만.
-  // 환경변수가 없으면 목록은 아예 안 나갑니다.
+  // 목록 — 비밀번호(머리글 x-status-key)로 보는 범위가 정해집니다. Vercel 환경변수:
+  //   STATUS_LIST_KEY  = 전략구매팀(17) — 전체
+  //   STATUS_KEY_FLOWER = 꽃과향기 — BS 건 빼고
+  //   STATUS_KEY_BS     = (주)비에스 — BS 건만
+  // 환경변수가 없는 범위는 열리지 않습니다.
   if (String((req.query && req.query.all) || '') === '1') {
-    const need = process.env.STATUS_LIST_KEY || '';
-    if (!need || String(req.headers['x-status-key'] || '') !== need) {
-      return res.status(401).json({ success: false, rows: [], message: need ? '비밀번호가 맞지 않습니다.' : 'STATUS_LIST_KEY 가 설정되지 않았습니다.' });
+    const got = String(req.headers['x-status-key'] || '');
+    const SC = [['all', process.env.STATUS_LIST_KEY], ['flower', process.env.STATUS_KEY_FLOWER], ['bs', process.env.STATUS_KEY_BS]];
+    const hit = got ? SC.find(([, v]) => v && v === got) : null;
+    const scope = hit ? hit[0] : '';
+    if (!scope) {
+      return res.status(401).json({ success: false, rows: [], message: SC.some(([, v]) => v) ? '비밀번호가 맞지 않습니다.' : '목록 비밀번호(STATUS_LIST_KEY 등)가 설정되지 않았습니다.' });
     }
     res.setHeader('Cache-Control', 'no-store');
     try {
@@ -169,11 +175,13 @@ export default async function handler(req, res) {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
         const dd = deliveryDateOf(r, date);
         if (date < from && !(dd && dd >= shiftDays(today, -14))) continue;
+        const isBs = r?.formType === 'bs' || /^BS[_ ]/i.test(String(r?.item || ''));
+        if ((scope === 'flower' && isBs) || (scope === 'bs' && !isBs)) continue;
         list.push({ date, doc: String(r?.docNo || '').trim().slice(0, 40), item: String(r?.item || '').trim().slice(0, 30),
           delivery: dd, region: regionOf(r), dept: deptOf(r), status: STATUS_LABEL[r?.status] || '확인중' });
       }
       list.sort((a, b) => (b.delivery || b.date).localeCompare(a.delivery || a.date));
-      return res.status(200).json({ success: true, asOf: today, rows: list.slice(0, 300) });
+      return res.status(200).json({ success: true, asOf: today, scope, rows: list.slice(0, 300) });
     } catch (e) {
       return res.status(200).json({ success: false, rows: [], message: '목록을 불러오지 못했습니다.' });
     }
