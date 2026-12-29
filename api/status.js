@@ -1,4 +1,5 @@
 import { get } from '@vercel/blob';
+import { createHash } from 'crypto';
 /* Vercel Blob 자격 찾기
    Storage 를 연결할 때 접두사가 붙으면(`housing_STORE_ID`, `procurement_STORE_ID` …)
    기본 이름(BLOB_READ_WRITE_TOKEN)이 없어서 SDK 가 엉뚱한 자격으로 붙고 403 이 납니다.
@@ -84,7 +85,7 @@ async function readRows() {
 
 // 배송일 — index.html parseDeliverySchedule 과 같은 규칙(날짜만). 배송일 칸이 있으면 그것, 없으면 글에서 찾음.
 // 글(수신자 · 장소 · 메모)은 여기서 날짜만 읽고 밖으로 내보내지 않습니다.
-function deliveryDateOf(r, today) {
+function deliveryDateOf(r, base) {
   const p = (n) => String(n).padStart(2, '0');
   if (/^\d{4}-\d{2}-\d{2}$/.test(String(r?.deliveryDate || ''))) return String(r.deliveryDate);
   const text = [r?.recipient, r?.memo, r?.message, r?.notice].filter(Boolean).join('\n');
@@ -95,8 +96,8 @@ function deliveryDateOf(r, today) {
   else if ((m = text.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/))) { mo = +m[1]; d = +m[2]; }
   else if ((m = text.match(/(?:^|[^\d:])(\d{1,2})\s*[.\-\/]\s*(\d{1,2})(?!\d)(?!\s*[.\-\/]\s*\d)/))) { mo = +m[1]; d = +m[2]; }
   if (!mo || !d || mo < 1 || mo > 12 || d < 1 || d > 31) return '';
-  const t = new Date(today + 'T00:00:00Z');
-  if (y === null) {   // 연도가 없으면 오늘에서 가장 가까운 해
+  const t = new Date(base + 'T00:00:00Z');
+  if (y === null) {   // 연도가 없으면 신청일 기준 — 신청일보다 반년 넘게 앞이면 다음 해 (오늘 기준이면 6월 건이 내년 6월로 읽힘)
     y = t.getUTCFullYear();
     if ((Date.UTC(y, mo - 1, d) - t.getTime()) / 864e5 < -180) y += 1;
   }
@@ -128,34 +129,76 @@ function regionOf(r) {
   return [m[1], m[2], m[3]].filter(Boolean).join(' ');
 }
 
+/* 신청 1건 열쇠 — 날짜 · 품목 · 수신자및장소 글을 SHA-256 → 앞 12자리.
+   index.html flowerKey() 와 같은 식. 수신자 글을 모르면 열쇠를 만들 수 없어 남의 건을 못 봅니다.
+   그 건의 날짜 · 품목 · 수신자 글을 고치면 열쇠가 바뀌어 옛 단추로는 안 보입니다(안내문 다시 보내기). */
+// 신청부서 — 신청자 칸(예: 홍길동 · 섬유소재평가팀)에서 부서 이름만. 사람 이름은 내보내지 않습니다.
+function deptOf(r) {
+  const m = String(r?.manager || '').match(/[가-힣A-Za-z0-9]{2,20}(?:팀|센터|본부|TF|실)(?![가-힣])/);
+  return m ? m[0] : '';
+}
+
+function keyOf(r) {
+  const s = [String(r?.date || '').slice(0, 10), String(r?.item || '').trim(), String(r?.recipient || '').trim()].join('|');
+  return createHash('sha256').update(s, 'utf8').digest('hex').slice(0, 12);
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=120');
   // 17.flower-status(별도 사이트)가 읽습니다. 민감정보가 없는 칸만 나가므로 열어 둡니다.
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'x-status-key');
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'GET') return res.status(405).json({ success: false });
+  // 전체 목록 — 17 「화환 신청 확인(관리)」 전용. Vercel 환경변수 STATUS_LIST_KEY 와 머리글 x-status-key 가 같아야만.
+  // 환경변수가 없으면 목록은 아예 안 나갑니다.
+  if (String((req.query && req.query.all) || '') === '1') {
+    const need = process.env.STATUS_LIST_KEY || '';
+    if (!need || String(req.headers['x-status-key'] || '') !== need) {
+      return res.status(401).json({ success: false, rows: [], message: need ? '비밀번호가 맞지 않습니다.' : 'STATUS_LIST_KEY 가 설정되지 않았습니다.' });
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    try {
+      const rows = await readRows();
+      const today = kstToday();
+      const from = shiftDays(today, -60);
+      const list = [];
+      for (const r of rows) {
+        const date = String(r?.date || '').slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+        const dd = deliveryDateOf(r, date);
+        if (date < from && !(dd && dd >= shiftDays(today, -14))) continue;
+        list.push({ date, doc: String(r?.docNo || '').trim().slice(0, 40), item: String(r?.item || '').trim().slice(0, 30),
+          delivery: dd, region: regionOf(r), dept: deptOf(r), status: STATUS_LABEL[r?.status] || '확인중' });
+      }
+      list.sort((a, b) => (b.delivery || b.date).localeCompare(a.delivery || a.date));
+      return res.status(200).json({ success: true, asOf: today, rows: list.slice(0, 300) });
+    } catch (e) {
+      return res.status(200).json({ success: false, rows: [], message: '목록을 불러오지 못했습니다.' });
+    }
+  }
+  // 열쇠(k)가 맞는 1건만 돌려줍니다. 열쇠가 없으면 아무것도 안 나갑니다 — 목록은 공개하지 않습니다.
+  const k = String((req.query && req.query.k) || '').toLowerCase();
+  if (!/^[0-9a-f]{12}$/.test(k)) return res.status(200).json({ success: true, rows: [] });
   try {
     const rows = await readRows();
     const today = kstToday();
-    const from = shiftDays(today, -60);
     const list = [];
     for (const r of rows) {
       const date = String(r?.date || '').slice(0, 10);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
-      const dd = deliveryDateOf(r, today);
-      if (date < from && !(dd && dd >= shiftDays(today, -14))) continue;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || keyOf(r) !== k) continue;
       list.push({
         date,
         doc: String(r?.docNo || '').trim().slice(0, 40),
         item: String(r?.item || '').trim().slice(0, 30),
-        delivery: dd,
+        delivery: deliveryDateOf(r, date),
         region: regionOf(r),
+        dept: deptOf(r),
         status: STATUS_LABEL[r?.status] || '확인중'
       });
     }
-    list.sort((a, b) => (b.delivery || b.date).localeCompare(a.delivery || a.date));
-    return res.status(200).json({ success: true, asOf: today, rows: list.slice(0, 300) });
+    return res.status(200).json({ success: true, asOf: today, rows: list.slice(0, 3) });
   } catch (e) {
     return res.status(200).json({ success: false, rows: [], message: '목록을 불러오지 못했습니다.' });
   }

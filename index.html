@@ -2334,6 +2334,12 @@ let state = {
 };
 let currentDetailId = null;
 let currentKakaoRow = null;
+let currentKakaoKey = '';   // 「신청 확인」 단추 열쇠 — api/status.js keyOf() 와 같은 식
+async function flowerKey(r){
+  const s = [String(r && r.date || '').slice(0, 10), String(r && r.item || '').trim(), String(r && r.recipient || '').trim()].join('|');
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 12);
+}
 
 // 카카오 JavaScript 키 입력 위치
 // 카카오 개발자 콘솔 > 앱 설정 > 앱 키 > JavaScript 키를 아래 문자열에 붙여넣으세요.
@@ -4046,6 +4052,8 @@ function openKakaoModal(row){
   if(!row) return;
 
   currentKakaoRow = row;
+  currentKakaoKey = '';
+  flowerKey(row).then(k => { if (currentKakaoRow === row) currentKakaoKey = k; }).catch(() => {});
 
 $('#kakao-target-info').innerHTML =
   `<b>${escapeHtml(displayTargetName(row))}</b><br>` +
@@ -4121,10 +4129,11 @@ function sendKakaoShare(){
   // 카카오 기본 텍스트 템플릿은 링크 버튼을 반드시 하나 붙이므로(없앨 수 없음),
   // 버튼이 눌려도 사내 화면이 아니라 FITI 대표 홈페이지로만 가게 하고
   // 문구도 「자세히 보기」에서 바꿔 둡니다.
-  // 12-28 — 단추를 누르면 별도 사이트 「화환 배송 신청 확인」(17.flower-status)으로. 신청일 · 문서번호 · 품목 · 배송일 · 지역 · 상태만 보입니다.
+  // 12-28 — 단추를 누르면 별도 사이트 「화환 배송 신청 확인」(08 수요부서 포털 /flower)으로. 신청일 · 문서번호 · 품목 · 배송일 · 지역 · 상태만 보입니다.
   // ※ 카카오 개발자 콘솔 「플랫폼 > Web 사이트 도메인」에 이 주소가 등록돼 있어야 단추가 이리로 갑니다.
-  const doc = currentKakaoRow && currentKakaoRow.docNo ? '?doc=' + encodeURIComponent(String(currentKakaoRow.docNo).trim()) : '';
-  const statusUrl = 'https://fiti-flower-status.vercel.app/' + doc;
+  // 12-29 — 그 건만 보이게: 열쇠(k)는 날짜 · 품목 · 수신자 글의 해시. 열쇠 없이는 목록이 안 나옵니다.
+  const doc = currentKakaoKey ? '?k=' + currentKakaoKey : '';
+  const statusUrl = 'https://fiti-dept-portal.vercel.app/flower' + doc;
   const payload = {
     objectType: 'text',
     text: message,
