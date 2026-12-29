@@ -1462,7 +1462,7 @@ padding-left:6px!important;
       <section class="kpis">
         <div class="card"><div class="card-title">전체 건수</div><div id="kpi-total" class="card-value blue">0</div></div>
         <div class="card card-amount" title="직원경조 = 거래처가 「임직원…」 · BS 근조화환 · 사유에 「임직원」 · 「부서명+이름_결혼」 꼴&#10;기관운영 = 그 밖(고객사 · 기관 · 임원실 발송 등)&#10;잘못 갈렸으면 관리메모에 [직원경조] 또는 [기관운영] 이라고 적으면 그쪽으로 셉니다"><div class="card-title">총 금액</div><div id="kpi-amount" class="card-value green">0</div>
-          <div class="kpi-split"><span><b>기관운영</b> <em id="kpi-amt-org">0</em> <small id="kpi-cnt-org"></small></span><span><b>직원경조</b> <em id="kpi-amt-emp">0</em> <small id="kpi-cnt-emp"></small></span><span id="kpi-bud" title=""><small id="kpi-bud-txt"></small></span></div></div>
+          <div class="kpi-split"><span><b>기관운영</b> <em id="kpi-amt-org">0</em> <small id="kpi-cnt-org"></small></span><span><b>직원경조</b> <em id="kpi-amt-emp">0</em> <small id="kpi-cnt-emp"></small></span><span id="kpi-bs-line"><small id="kpi-bs-txt" style="color:#64748b"></small></span><span id="kpi-bud" title=""><small id="kpi-bud-txt"></small></span></div></div>
         <div class="card"><div class="card-title">배송 요청</div><div id="kpi-completed" class="card-value blue">0</div></div>
         <div class="card"><div class="card-title">배송중</div><div id="kpi-processing" class="card-value yellow">0</div></div>
         <div class="card"><div class="card-title">배송 준비</div><div id="kpi-pending" class="card-value purple">0</div></div>
@@ -2533,6 +2533,7 @@ async function loadFromServer(options = {}){
       : [];
 
     state.serverLastSavedAt = String(result.lastSavedAt || '');
+    state.extras = (result.extras && typeof result.extras === 'object') ? result.extras : {};   // BS 상조용품 · 창고비(연도별) 등
     state.serverLastSavedBy = String(result.lastSavedBy || '');
     state.serverSaveVersion = String(result.saveVersion || result.lastSavedAt || '');
 
@@ -2576,6 +2577,7 @@ async function saveToServer(){
     headers:{ 'Content-Type':'application/json' },
     body: JSON.stringify({
   data: state.data,
+  extras: state.extras,   // 안 불러온 상태(undefined)면 안 보냄 → 서버 값 유지
   lastSavedBy: state.user || '',
   expectedSaveVersion
 })
@@ -3476,6 +3478,20 @@ const BUDGETS = {
   2027: { org: 11400000, emp: 17100000 }
 };
 document.addEventListener('change', e => { if (e.target && e.target.id === 'bud-year') { budYear = Number(e.target.value); renderSummary(); } });
+// BS 상조용품 · 창고비 입력 — 고른 예산 연도에 넣고, 「현황 저장」을 눌러야 서버에 남습니다
+document.addEventListener('click', e => {
+  if (!e.target || e.target.id !== 'bs-cost-edit') return;
+  state.extras = state.extras || {}; state.extras.bsCost = state.extras.bsCost || {};
+  const cur = num(state.extras.bsCost[budYear] ?? ({ 2026: 6610000 })[budYear]);
+  const v = prompt(budYear + '년 상조용품 · 근조기 등(화환 외 직원경조) 합계(원) — 직원경조 금액 · 집행률에 더해집니다', cur ? String(cur) : '');
+  if (v === null) return;
+  const amt = Number(String(v).replace(/[^\d]/g, '')) || 0;
+  if (amt === cur) return;
+  state.extras.bsCost[budYear] = amt;
+  if (typeof addLog === 'function') addLog('BS 상조용품·창고비', '', budYear + '년', money(cur), money(amt), '');
+  markDirty(); renderSummary();
+  alert('반영했습니다. 「현황 저장」을 눌러야 서버에 남습니다.');
+});
 function budgetKind(r){
   const memo = String(r.memo || '');
   if(/\[\s*직원경조\s*\]/.test(memo)) return 'emp';
@@ -3497,10 +3513,16 @@ function renderSummary(){
   $('#kpi-processing').textContent=state.data.filter(r=>r.status==='processing').length;
   $('#kpi-completed').textContent=state.data.filter(r=>r.status==='completed').length;
   $('#kpi-issue').textContent=state.data.filter(r=>r.status==='issue').length;
-  $('#kpi-amount').textContent=money(state.data.reduce((a,r)=>a+num(r.price),0));
+  // BS 상조용품 · 창고비 — 화환 건으로 등록되지 않는 직원경조 집행. 연도별로 손으로 넣습니다(12-29)
+  // 기본값 — 2026 ERP 예산집행(직원경조화환) 중 화환이 아닌 것: 우리원 상조용품 구입 5,410,000 + 근조기 제작 1,200,000 (1~11월). 입력하면 그 값이 우선
+  const BS_COST_DEFAULT = { 2026: 6610000 };
+  const bsCost = Object.assign({}, BS_COST_DEFAULT, (state.extras && state.extras.bsCost) || {});
+  const bsAll = Object.values(bsCost).reduce((a, v) => a + num(v), 0);
+  $('#kpi-amount').textContent=money(state.data.reduce((a,r)=>a+num(r.price),0) + bsAll);
   // 예산 구분 — 기관운영화환 / 직원경조화환 (12-01)
   const split = { org:[0,0], emp:[0,0] };
   state.data.forEach(r => { const k = budgetKind(r); split[k][0] += num(r.price); split[k][1]++; });
+  split.emp[0] += bsAll;
   if($('#kpi-amt-org')){
     $('#kpi-amt-org').textContent = money(split.org[0]); $('#kpi-cnt-org').textContent = split.org[1] + '건';
     $('#kpi-amt-emp').textContent = money(split.emp[0]);
@@ -3509,6 +3531,9 @@ function renderSummary(){
     const yr = budYear, bud = BUDGETS[yr] || {};
     const used = { org:0, emp:0 };
     state.data.forEach(r => { if(rowMonth(r).slice(0,4) === String(yr)) used[budgetKind(r)] += num(r.price); });
+    used.emp += num(bsCost[yr]);
+    if($('#kpi-bs-txt')) $('#kpi-bs-txt').innerHTML = '└ 상조용품 · 근조기 등 ' + yr + ' <b style="color:#0f172a">' + money(num(bsCost[yr])) + '</b>원'
+      + ' <button type="button" id="bs-cost-edit" class="edit-only" style="font:inherit;font-size:11px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;padding:0 6px;cursor:pointer">입력</button>';
     const pct = (k) => bud[k] ? (used[k] / bud[k] * 100).toFixed(1) + '%' : '예산 미정';
     if($('#kpi-bud-txt')){
       // 예산액이 눈에 보이게 (12-07 사용자) — 「2026 예산 기관 1,200만 56.5% · 직원 1,800만 28.9%」. 1월 1일이 되면 BUDGETS[새해] 로 저절로 바뀝니다

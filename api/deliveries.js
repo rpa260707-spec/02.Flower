@@ -66,7 +66,8 @@ function normalizeSavedPayload(raw) {
       data: Array.isArray(raw.data) ? raw.data : [],
       lastSavedAt: String(raw.lastSavedAt || ''),
       lastSavedBy: String(raw.lastSavedBy || ''),
-      saveVersion: String(raw.saveVersion || raw.lastSavedAt || '')
+      saveVersion: String(raw.saveVersion || raw.lastSavedAt || ''),
+      extras: (raw.extras && typeof raw.extras === 'object') ? raw.extras : {}
     };
   }
 
@@ -139,7 +140,8 @@ export default async function handler(req, res) {
         data: saved.data,
         lastSavedAt: saved.lastSavedAt,
         lastSavedBy: saved.lastSavedBy,
-        saveVersion: saved.saveVersion
+        saveVersion: saved.saveVersion,
+        extras: saved.extras || {}
       });
     }
 
@@ -174,11 +176,14 @@ export default async function handler(req, res) {
 
       const saveVersion = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
+      // extras — BS 상조용품 · 창고비(연도별) 등. 화면이 안 보내면 서버 값을 그대로 둡니다
+      const extras = (body.extras && typeof body.extras === 'object') ? body.extras : (currentSaved.extras || {});
       const payload = {
         data,
         lastSavedAt,
         lastSavedBy,
-        saveVersion
+        saveVersion,
+        extras
       };
 
       await put(FILE_NAME, JSON.stringify(payload, null, 2), {
@@ -194,7 +199,8 @@ export default async function handler(req, res) {
         count: data.length,
         lastSavedAt,
         lastSavedBy,
-        saveVersion
+        saveVersion,
+        extras
       });
     }
 

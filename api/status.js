@@ -138,6 +138,9 @@ function deptOf(r) {
   return m ? m[0] : '';
 }
 
+// (주)비에스 건 — 양식이 BS 이거나 품목이 BS_ 로 시작
+function isBsRow(r) { return r?.formType === 'bs' || /^BS[_ ]/i.test(String(r?.item || '')); }
+
 function keyOf(r) {
   const s = [String(r?.date || '').slice(0, 10), String(r?.item || '').trim(), String(r?.recipient || '').trim()].join('|');
   return createHash('sha256').update(s, 'utf8').digest('hex').slice(0, 12);
@@ -173,9 +176,9 @@ export default async function handler(req, res) {
       for (const r of rows) {
         const date = String(r?.date || '').slice(0, 10);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
-        const dd = deliveryDateOf(r, date);
+        const dd = deliveryDateOf(r, date) || (isBsRow(r) ? date : '');   // BS 근조는 배송일이 안 적혀도 신청 당일 즉시
         if (date < from && !(dd && dd >= shiftDays(today, -14))) continue;
-        const isBs = r?.formType === 'bs' || /^BS[_ ]/i.test(String(r?.item || ''));
+        const isBs = isBsRow(r);
         if ((scope === 'flower' && isBs) || (scope === 'bs' && !isBs)) continue;
         list.push({ date, doc: String(r?.docNo || '').trim().slice(0, 40), item: String(r?.item || '').trim().slice(0, 30),
           delivery: dd, region: regionOf(r), dept: deptOf(r), status: STATUS_LABEL[r?.status] || '확인중' });
@@ -200,7 +203,7 @@ export default async function handler(req, res) {
         date,
         doc: String(r?.docNo || '').trim().slice(0, 40),
         item: String(r?.item || '').trim().slice(0, 30),
-        delivery: deliveryDateOf(r, date),
+        delivery: deliveryDateOf(r, date) || (isBsRow(r) ? date : ''),
         region: regionOf(r),
         dept: deptOf(r),
         status: STATUS_LABEL[r?.status] || '확인중'
