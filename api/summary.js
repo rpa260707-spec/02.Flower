@@ -84,7 +84,7 @@ async function readRows() {
 
 // 배송일 — index.html parseDeliverySchedule 과 같은 규칙(날짜만). 배송일 칸이 있으면 그것, 없으면 글에서 찾음.
 // 글(수신자 · 장소 · 메모)은 여기서 날짜만 읽고 밖으로 내보내지 않습니다.
-function deliveryDateOf(r, today) {
+function deliveryDateOf(r, base) {
   const p = (n) => String(n).padStart(2, '0');
   if (/^\d{4}-\d{2}-\d{2}$/.test(String(r?.deliveryDate || ''))) return String(r.deliveryDate);
   const text = [r?.recipient, r?.memo, r?.message, r?.notice].filter(Boolean).join('\n');
@@ -95,8 +95,8 @@ function deliveryDateOf(r, today) {
   else if ((m = text.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/))) { mo = +m[1]; d = +m[2]; }
   else if ((m = text.match(/(?:^|[^\d:])(\d{1,2})\s*[.\-\/]\s*(\d{1,2})(?!\d)(?!\s*[.\-\/]\s*\d)/))) { mo = +m[1]; d = +m[2]; }
   if (!mo || !d || mo < 1 || mo > 12 || d < 1 || d > 31) return '';
-  const t = new Date(today + 'T00:00:00Z');
-  if (y === null) {   // 연도가 없으면 오늘에서 가장 가까운 해
+  const t = new Date(base + 'T00:00:00Z');
+  if (y === null) {   // 연도가 없으면 신청일에서 가장 가까운 해
     y = t.getUTCFullYear();
     if ((Date.UTC(y, mo - 1, d) - t.getTime()) / 864e5 < -180) y += 1;
   }
@@ -178,7 +178,7 @@ export default async function handler(req, res) {
       if (date > lastDate) lastDate = date;
 
       if (r?.status !== 'cancelled') {   // cancelled = 배송완료(코드와 라벨이 뒤집혀 있음)
-        const dd = deliveryDateOf(r, today);
+        const dd = deliveryDateOf(r, date);   // 연도 없는 날짜는 신청일 기준(status.js 와 같음)
         if (dd && dd >= today) { upcoming += 1; if (!nextUpcoming || dd < nextUpcoming) nextUpcoming = dd; }
       }
     }
