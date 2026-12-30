@@ -1,5 +1,8 @@
 {
   "redirects": [
     { "source": "/flower", "destination": "https://fiti-dept-portal.vercel.app/flower", "permanent": false }
+  ],
+  "crons": [
+    { "path": "/api/photo?cleanup=1", "schedule": "0 18 * * *" }
   ]
 }

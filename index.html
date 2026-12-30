@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>화환 배송 관리 시스템 · FITI 전략구매팀</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
   <script>
     // 로그인 유지 사용자가 새로고침할 때 로그인 화면이 잠깐 보이는 현상을 줄입니다.
     try{
@@ -1413,8 +1414,107 @@ padding-left:6px!important;
   .badge-top{font-size:12.5px!important}
 }
 </style>
+<style id="fiti-scm">
+:root{--f-bg:#f3f5f8;--f-panel:#fff;--f-soft2:#f7f9fb;--f-line:#dfe5ec;--f-text:#1b2a3d;--f-mid:#43546a;--f-mute:#5d6b7c;--f-acc:#0052a4;--f-btn:#0052a4;--f-soft:#dcebf8;--f-head:#12305a;--f-rail:#00427f;--bg:#f3f5f8;--paper:#f3f5f8;--panel:#fff;--card:#fff;--surface:#fff;--sheet:#fff;--surface-2:#f7f9fb;--sheet-2:#f7f9fb;--line:#dfe5ec;--border:#dfe5ec;--rule:#dfe5ec;--rule-soft:#dfe5ec;--border-strong:#dfe5ec;--line-2:#dfe5ec;--text:#1b2a3d;--ink:#1b2a3d;--text-2:#43546a;--ink2:#43546a;--ink-mid:#43546a;--body:#43546a;--muted:#5d6b7c;--mute:#5d6b7c;--text-3:#5d6b7c;--ink-dim:#5d6b7c;--text-muted:#5d6b7c;--accent:#0052a4;--blue:#0052a4;--acc:#0052a4;--teal:#0052a4;--accent-2:#0052a4;--accent-strong:#0052a4;--teal-ink:#0052a4;--brand:#0052a4;--brand-2:#0052a4;--bid:#0052a4;--lease:#0052a4;--accent-soft:#dcebf8;--soft:#dcebf8;--blue-light:#dcebf8;--teal-soft:#dcebf8;--brand-soft:#dcebf8;--blue-bg:#dcebf8;--bid-soft:#dcebf8;--shadow:0 1px 4px rgba(16,36,64,0.12);--radius:6px}
+
+body{background:var(--f-bg)!important;background-image:none!important;color:var(--f-text)}
+.rail{position:fixed;inset:0 auto 0 0;width:200px;z-index:25;background:var(--f-rail);display:flex;flex-direction:column;overflow:hidden auto;font-size:14px;line-height:1.4}
+.rail__b{padding:22px 20px 20px;color:#fff;white-space:nowrap}.rail__b b{display:block;font-size:16px;font-weight:700}.rail__b span{font-size:12px;color:#a9c3de}
+.rail a{display:flex;align-items:center;gap:12px;padding:11px 20px;color:#d5e3f1;text-decoration:none;white-space:nowrap;font-weight:500}
+.rail a:hover{background:rgba(255,255,255,.09);color:#fff}.rail a.on{background:var(--f-bg);box-shadow:inset 4px 0 0 #24b8c6;color:var(--f-acc);font-weight:700}
+.rail a:focus-visible,.rail button:focus-visible{outline:2px solid #8cc4ee;outline-offset:-2px}
+.rail svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rail button{margin-top:auto;flex:none;height:44px;border:0;border-radius:0;background:rgba(255,255,255,.08);color:#d5e3f1;cursor:pointer;display:grid;place-items:center}
+body{padding-left:200px}
+body.slim{padding-left:60px}.slim .rail{width:60px}.slim .rail a{padding-inline:20px}.slim .rail a span,.slim .rail__b{visibility:hidden}.slim .rail__b{padding-inline:0}.slim .rail button svg{transform:rotate(180deg)}
+body.norail,body.board-mode{padding-left:0}.norail .rail,.board-mode .rail{display:none}
+@media (max-width:1023px){body,body.slim{padding-left:0}.rail{display:none}}
+@media print{body,body.slim{padding-left:0!important}.rail{display:none!important}}
+.kpis .card .card-value{white-space:nowrap!important;word-break:normal!important}[id^=kpi-]>span{display:block;white-space:normal;margin:4px 0 0!important}@media(min-width:1024px){.kpis .card .card-value{font-size:clamp(19px,1.75vw,28px)!important}.barline{grid-template-columns:minmax(72px,110px) minmax(36px,1fr) auto!important}}
+.nav{background:var(--f-panel);backdrop-filter:none;box-shadow:0 1px 4px rgba(16,36,64,.1);border:0;padding:12px 26px}
+.brand::before{display:none!important}.brand-name{font-weight:700;font-size:19px;color:var(--f-head)}
+.btn{border-radius:999px!important;font-weight:600!important;background:var(--f-btn)}.btn.success,.btn.dark{background:#2f86c9!important}
+.btn.ghost{background:#fff!important;color:var(--f-acc)!important;border:1px solid var(--f-acc)!important}.btn.red{background:#fff!important;color:#b3261e!important;border:1px solid #d99b97!important}
+#export-log{background:#fff!important;color:var(--f-acc)!important;border:1px solid var(--f-acc)!important}
+input,select,textarea,.file-input-wrap{border-radius:6px!important}
+.hero-toolbar,.panel,.card,.table-wrap,.detail-sidebar,.controls{background:#fff!important;border:0!important;border-radius:6px!important;box-shadow:0 1px 4px rgba(16,36,64,.14)!important}
+@media(min-width:1024px){.hero-toolbar{display:block}.hero-toolbar .hero-sub{margin:0 0 6px}.hero-actions{display:flex!important;flex-wrap:wrap;justify-content:flex-start!important;margin-top:12px}.file-input-wrap{width:auto!important;flex:1 1 420px;max-width:560px}
+.controls{grid-template-columns:repeat(auto-fit,minmax(136px,1fr))!important;row-gap:14px!important}.controls>div:first-child{grid-column:span 2}}
+.charts .panel h2::before{content:none!important}.charts .panel,.panel{border-top:0!important}.card{border-left:0!important}
+.hero-title{display:none!important}.hero-sub{font-size:13px;color:var(--f-mute)}.source-chip{background:var(--f-bg);border:0;font-weight:500}
+.panel h2,.table-area::before{color:var(--f-head)!important;font-weight:700!important;font-size:16px!important}.panel h2::before{background:var(--f-acc)!important}
+.card-title{color:var(--f-mute)!important;font-weight:600!important;font-size:13px!important}.card-value{color:var(--f-head)!important;font-weight:700!important;font-size:25px!important}
+.card::after{content:none!important}
+body #add-delivery,body #add-housing,body #export-data,body #load-file{background:var(--f-btn)!important;color:#fff!important;border:1px solid var(--f-btn)!important;border-radius:999px!important;font-weight:600!important;box-shadow:none!important}
+body #load-file{background:#fff!important;color:var(--f-acc)!important}
+body #refresh-data,body #export-log,body .hero-actions .btn.ghost{background:#fff!important;color:var(--f-acc)!important;border:1px solid var(--f-acc)!important;box-shadow:none!important}
+body #clear-data{background:#fff!important;color:#b3261e!important;border:1px solid #d99b97!important;box-shadow:none!important}
+#open-guide{background:#fff!important}.nav a.btn{text-decoration:none}
+th{background:var(--f-soft)!important;color:var(--f-head)!important;font-weight:700!important;border-bottom:1px solid #b9d2ea!important}
+.pill{background:var(--f-soft);color:var(--f-acc)}.modal{border-radius:8px}
+.table-area .table-wrap::-webkit-scrollbar{width:14px;height:14px}.table-area .table-wrap::-webkit-scrollbar-track{background:#eef2f6}.table-area .table-wrap::-webkit-scrollbar-thumb{background:#9fb2c6;border-color:#eef2f6}
+.login{background:var(--f-rail)}.login-card{border-radius:8px;border:0;background:#fff}.login h1{color:var(--f-head);font-weight:700}.badge-top{background:var(--f-soft);color:var(--f-acc)}
+body:has(#login-screen:not(.hidden)){padding-left:0}body:has(#login-screen:not(.hidden)) .rail{display:none}
+.modal-bg{background:rgba(9,26,46,.55)!important}
+.modal-bg .modal{border-radius:8px!important;border:0!important;padding:0 28px 26px!important;box-shadow:0 12px 40px rgba(9,26,46,.28)!important;background:#fff!important}
+.modal-bg .modal-head,#add-modal.bs-mode .modal-head{position:sticky;top:0;z-index:6;margin:0 -28px 20px!important;padding:18px 28px!important;background:#fff!important;border:0!important;border-bottom:1px solid var(--f-line)!important;border-radius:0!important;box-shadow:none!important;align-items:center}
+.modal-bg .modal-head h2,#add-modal.bs-mode .modal-head h2{font-size:20px!important;font-weight:700!important;color:var(--f-head)!important;margin:0!important;letter-spacing:-.02em}
+.modal-bg .modal-head p,.modal-bg .modal-head .hint{font-size:13px!important;color:var(--f-mute)!important;margin:4px 0 0!important;line-height:1.5}
+.modal-bg .modal-head .btn{white-space:nowrap}
+.bs-badge{background:var(--f-soft)!important;color:var(--f-acc)!important;border-radius:999px!important;box-shadow:none!important;font-weight:600!important;flex:none}
+.modal-bg .modal-grid{gap:16px 20px!important}
+.modal-bg label,.detail-sidebar label{font-size:13px!important;font-weight:600!important;color:var(--f-mid)!important;margin-bottom:6px!important}
+.modal-bg input:not([type=checkbox]):not([type=radio]),.modal-bg select,.modal-bg textarea,.detail-sidebar input:not([type=checkbox]):not([type=radio]),.detail-sidebar select,.detail-sidebar textarea{border:1px solid #c6d1de!important;border-radius:6px!important;background-color:#fff;color:var(--f-text);box-shadow:none!important}
+.modal-bg :is(input,select,textarea):focus,.detail-sidebar :is(input,select,textarea):focus{border-color:var(--f-acc)!important;outline:3px solid rgba(0,82,164,.16)!important;outline-offset:0}
+.modal-bg :is(input,select,textarea):disabled,.detail-sidebar :is(input,select,textarea):disabled,.modal-bg input[readonly],.detail-sidebar [readonly]{background-color:var(--f-soft2)!important;color:var(--f-mid)!important;opacity:1}
+.modal-bg .readonly,.detail-sidebar .readonly,.share-preview-info,.kakao-preview-info{background:var(--f-soft2)!important;border:1px solid var(--f-line)!important;border-radius:6px!important}
+.modal-bg .modal-actions{position:sticky;bottom:0;z-index:6;margin:22px -28px 0!important;padding:14px 28px!important;background:#fff;border-top:1px solid var(--f-line)}
+.modal-bg .modal:has(.modal-actions){padding-bottom:0!important}.modal-bg .modal-actions .btn{min-width:104px;justify-content:center}.modal-bg .modal-actions .btn:is(.success,.primary){background:var(--f-btn)!important}
+#add-modal .form-mode-tabs{display:flex!important;gap:0!important;padding:4px!important;border:0!important;background:var(--f-soft2)!important;border-radius:999px!important;width:max-content;max-width:100%;box-shadow:inset 0 0 0 1px var(--f-line)}
+#add-modal .form-mode-tabs .btn,#add-modal.bs-mode .form-mode-tabs .btn{flex:none!important;min-width:128px;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--f-mid)!important;box-shadow:none!important;font-size:14px!important;font-weight:600!important;padding:8px 20px!important;justify-content:center}
+#add-modal .form-mode-tabs .btn:not(.ghost),#add-modal.bs-mode .form-mode-tabs .btn:not(.ghost){background:var(--f-btn)!important;color:#fff!important}
+.guide-tabs{gap:4px!important;border-bottom:1px solid var(--f-line)!important;margin-bottom:18px!important}
+.guide-tab{font-size:14px!important;font-weight:600!important;color:var(--f-mute)!important;border-radius:0!important;padding:10px 16px!important}
+.guide-tab:hover{background:var(--f-soft2)!important}.guide-tab.active{color:var(--f-acc)!important;border-bottom-color:var(--f-acc)!important;font-weight:700!important}
+.guide-note,.guide-note.accent{background:var(--f-soft2)!important;border:0!important;border-radius:6px!important;padding:16px 20px!important}
+.guide-note.warn{background:#fff8e6!important}.guide-note h4{color:var(--f-head)!important;font-size:15px!important;font-weight:700!important}.guide-note.warn h4{color:#7a4d00!important}
+.guide-note :is(p,li){color:var(--f-text);line-height:1.7}
+.guide-chip{background:var(--f-btn)!important;font-weight:600!important}.guide-chip.gray{background:#5d6b7c!important}
+.guide-scroll{border:1px solid var(--f-line)!important;border-radius:6px!important}
+.guide-table thead th[class]{background:var(--f-soft)!important;color:var(--f-head)!important}.guide-table .yes{color:var(--f-acc)!important}.guide-table .flowercol{background:#f3f8fd!important}.guide-table td.col-cat{background:var(--f-soft2)!important;font-weight:700!important}
+.ask-modal__box.modal{padding:30px 28px 26px!important}.ask-modal__icon{display:none}.ask-modal__title{font-size:19px!important;font-weight:700!important;color:var(--f-head)}.ask-modal__q{background:var(--f-soft2)!important;border-radius:6px!important}.ask-modal__q b{font-weight:600}
+.detail-sidebar .sidebar-head{background:none!important;border:0!important;border-bottom:1px solid var(--f-line)!important;border-radius:0!important;padding:4px 0 14px!important;box-shadow:none!important}
+.sidebar-title{font-size:18px!important;font-weight:700!important;color:var(--f-head)!important}
+.sidebar-section h3{color:var(--f-head)!important;font-size:15px!important;font-weight:700!important}.sidebar-section{border-color:var(--f-line)!important}
+.sidebar-section .btn{box-shadow:none!important}
+.sidebar-section :is(.gwc,[data-gw],.gw-copy button){border:1px solid #c6d1de!important;border-radius:6px!important}
+#item-detail-modal table{width:100%!important}#item-detail-modal .modal-head>div:last-child{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px;flex:none}#item-detail-modal .modal-head select{width:auto!important}
+@media(max-width:640px){.modal-bg{padding:8px!important;grid-template-columns:minmax(0,1fr)}.modal-bg .modal-head .hint,.modal-bg .bs-badge{display:none!important}.modal-bg .modal{width:100%!important;max-width:100%!important;padding:0 16px 16px!important}.modal-bg .modal-head,#add-modal.bs-mode .modal-head{margin:0 -16px 14px!important;padding:14px 16px!important}.modal-bg .modal-head h2,#add-modal.bs-mode .modal-head h2{font-size:18px!important}.modal-bg .modal-actions{margin:16px -16px 0!important;padding:12px 16px!important}.modal-bg .modal-actions .btn{flex:1;min-width:0}.ask-modal__box.modal{padding:24px 18px 18px!important}#add-modal .form-mode-tabs{width:100%}#add-modal .form-mode-tabs .btn{flex:1!important;min-width:0}}
+
+</style>
 </head>
 <body>
+<!-- 화면 구성 참고: "SCM(Supply Chain Management)" by Mathias Abdissa Mengesha, figma.com/community/file/1354682817335330954, CC BY 4.0 — 색과 구성을 FITI 에 맞게 바꿈 -->
+<nav class="rail" id="rail" aria-label="시스템 메뉴">
+<div class="rail__b"><b>전략구매팀</b><span>사업지원본부</span></div>
+<a href="https://fiti-procurement-portal.vercel.app/" title="업무포털"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg><span>업무포털</span></a>
+<a href="https://procurement-dash-board.vercel.app/" title="구매현황"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 16v-4M12 16V8M16 16v-6"/></svg><span>구매현황</span></a>
+<a href="https://flower-delivery-dashboard-nu.vercel.app/" class="on" aria-current="page" title="화환 배송"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14v7M12 9.5a2 2 0 1 0 0 .01M12 7.5C9 2 6 7 10 9.500C4 9 6 15 11 11.500M12 7.500C15 2 18 7 14 9.500C20 9 18 15 13 11.500"/></svg><span>화환 배송</span></a>
+<a href="https://housing-ruddy.vercel.app/" title="사택 임차"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h9v17M14 10h5v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg><span>사택 임차</span></a>
+<a href="https://lease-asset.vercel.app/" title="임차관리"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></svg><span>임차관리</span></a>
+<a href="https://price-sand.vercel.app/" title="가격검색"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l4 4"/></svg><span>가격검색</span></a>
+<a href="https://boxhero-fiti.vercel.app/" title="재고관리"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9"/></svg><span>재고관리</span></a>
+<a href="https://intern-study.vercel.app/" title="업무 매뉴얼"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H7a2 2 0 0 1-2-2zM9 8h6M9 12h6"/></svg><span>업무 매뉴얼</span></a>
+<a href="https://fiti-dept-portal.vercel.app/" title="수요부서 포털"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6M3 20c0-4 2-6 6-6s6 2 6 6M16 6a3 3 0 0 1 0 5M18 14c2 1 3 3 3 6"/></svg><span>수요부서 포털</span></a>
+<a href="https://biportal-fiti.vercel.app/" title="BI 대시보드"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8M4 21h16"/></svg><span>BI 대시보드</span></a>
+<button type="button" id="railBtn" aria-label="메뉴 접기 · 펼치기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+</nav>
+<script>(function(){var b=document.body,K='fiti.rail',v=null;try{v=localStorage.getItem(K);
+/* 수요부서 포털에서 넘어온 사람에게는 내부 시스템 메뉴를 보이지 않음 */
+if(/[?&]from=dept/.test(location.search)||sessionStorage.getItem('fiti.portalBack'))b.classList.add('norail')}catch(e){}
+if(v?v==='0':true)b.classList.add('slim');
+document.getElementById('railBtn').onclick=function(){var s=b.classList.toggle('slim');try{localStorage.setItem(K,s?'0':'1')}catch(e){}window.dispatchEvent(new Event('resize'))}})()</script>
+
   <section id="login-screen" class="login">
     <div class="login-card">
       <span class="badge-top">v2.0 · 상단 그래프형 대시보드</span>
@@ -1436,7 +1536,7 @@ padding-left:6px!important;
           <span class="brand-sub">사업지원본부 · 전략구매팀 · v1.1</span>
         </span>
       </div>
-      <div class="user"><a class="btn ghost small" href="https://fiti-procurement-portal.vercel.app/" title="전략구매팀 업무포털로 이동">← 업무포털</a><span id="user-label"></span><span id="role-label" class="pill"></span><button id="open-guide" class="btn ghost small" type="button" title="휴가·휴직 업무처리지침 · 경조사 행정처리 안내표 · 예산 지침 등 관련 문서">📋 지침 · 문서</button><a class="btn ghost small" href="https://www.bscall.co.kr/delivery/list" target="_blank" rel="noopener noreferrer" title="(주)비에스 기업장례종합서비스 — 회원사 전용. BS 근조화환 접수처입니다">BS 접수 ↗</a><button id="clear-session" class="btn ghost small edit-only">전체 초기화</button><button id="logout" class="btn ghost small">로그아웃</button></div>
+      <div class="user"><a class="btn ghost small" href="https://fiti-procurement-portal.vercel.app/" title="전략구매팀 업무포털로 이동">← 업무포털</a><span id="user-label"></span><span id="role-label" class="pill"></span><button id="open-guide" class="btn ghost small" type="button" title="휴가·휴직 업무처리지침 · 경조사 행정처리 안내표 · 예산 지침 등 관련 문서">지침 · 문서</button><a class="btn ghost small" href="https://www.bscall.co.kr/delivery/list" target="_blank" rel="noopener noreferrer" title="(주)비에스 기업장례종합서비스 — 회원사 전용. BS 근조화환 접수처입니다">BS 접수 ↗</a><button id="clear-session" class="btn ghost small edit-only">전체 초기화</button><button id="logout" class="btn ghost small">로그아웃</button></div>
     </nav>
     <main>
       <section class="hero-toolbar">
@@ -1917,7 +2017,7 @@ padding-left:6px!important;
     </div>
 
     <div class="guide-tabs">
-      <button type="button" class="guide-tab active" data-guide-view="flower">🌸 화환 발주 대상</button>
+      <button type="button" class="guide-tab active" data-guide-view="flower">화환 발주 대상</button>
       <button type="button" class="guide-tab" data-guide-view="all">전체 안내표</button>
       <button type="button" class="guide-tab" data-guide-view="note">지급 기준 · 유의사항</button>
     </div>
@@ -1925,7 +2025,7 @@ padding-left:6px!important;
     <!-- ── 1. 화환 발주 대상 (전략구매팀 소관) ───────────────────── -->
     <div class="guide-view active" data-guide-panel="flower">
       <div class="guide-note accent">
-        <h4>🌸 전략구매팀 소관 = 화환 · 근조기 · 물품</h4>
+        <h4>전략구매팀 소관 = 화환 · 근조기 · 물품</h4>
         별표 2 에서 <b>화환이 나가는 경우는 아래 9가지</b>입니다. 여기에 없는 대상은
         특가(경조휴가)나 복지기금 · 경조금만 해당되고 <b>화환은 발주하지 않습니다.</b>
         <div style="margin-top:8px">
@@ -1988,7 +2088,7 @@ padding-left:6px!important;
       </div>
 
       <div class="guide-note warn" style="margin-top:14px">
-        <h4>⚠️ 화환 미지원 대상 (특가 · 경조금만 해당)</h4>
+        <h4>화환 미지원 대상 (특가 · 경조금만 해당)</h4>
         <ul>
           <li>결혼 — 본인의 형제자매, 배우자의 형제자매</li>
           <li>사망 — 배우자 (외)조부모, 자녀의 배우자, 본인 형제자매의 배우자,
@@ -1999,7 +2099,7 @@ padding-left:6px!important;
       </div>
 
       <div class="guide-note" style="margin-top:0">
-        <h4>🏵️ 퇴직자 경조사 지원 <span class="guide-chip gray">별도 기준</span></h4>
+        <h4>퇴직자 경조사 지원 <span class="guide-chip gray">별도 기준</span></h4>
         <ul>
           <li><b>대상</b> : 정년 및 명예 퇴직자</li>
           <li><b>범위</b> : 본인 및 배우자 사망, 본인 부모의 사망, 자녀 결혼</li>
@@ -2135,12 +2235,12 @@ padding-left:6px!important;
     <!-- ── 3. 지급 기준 · 유의사항 ──────────────────────────────── -->
     <div class="guide-view" data-guide-panel="note">
       <div class="guide-note">
-        <h4>📢 OB 공지</h4>
+        <h4>OB 공지</h4>
         직책 : <b>팀장 이상</b>
       </div>
 
       <div class="guide-note">
-        <h4>🗓️ 특가 (경조휴가)</h4>
+        <h4>특가 (경조휴가)</h4>
         <ul>
           <li><b>근태신청</b> : 근태신청서 &gt; 경조휴가신청서로 신청
             <div class="sub">– 증빙서류 첨부 필수 : 결혼-청첩장, 사망-사망확인서/부고안내문,
@@ -2155,20 +2255,20 @@ padding-left:6px!important;
       </div>
 
       <div class="guide-note">
-        <h4>💰 경조금</h4>
+        <h4>경조금</h4>
         대상자 : <b>특별채용 / 채용형인턴</b>
         <div class="sub">(대상자 범위) 근거공문 : 인사팀-7557 (2014.9.17)</div>
       </div>
 
       <div class="guide-note">
-        <h4>🏦 복지기금</h4>
+        <h4>복지기금</h4>
         대상자 : <b>정규직</b>
         <div class="sub">경조사 발생일로부터 <b>30일 이내</b>에 경조금지급신청서 제출
           (자세한 사항은 사내근로복지기금 운영규정 참조)</div>
       </div>
 
       <div class="guide-note">
-        <h4>🏵️ 퇴직자 경조사 지원</h4>
+        <h4>퇴직자 경조사 지원</h4>
         <ul>
           <li><b>대상</b> : 정년 및 명예 퇴직자</li>
           <li><b>범위</b> : 본인 및 배우자 사망, 본인 부모의 사망, 자녀 결혼</li>
@@ -2179,7 +2279,7 @@ padding-left:6px!important;
       </div>
 
       <div class="guide-note accent">
-        <h4>🔷 BS 화환 = 임직원 경조사 · 물품 동시 발송 건</h4>
+        <h4>BS 화환 = 임직원 경조사 · 물품 동시 발송 건</h4>
         <span class="guide-chip">BS</span> 양식은 <b>임직원 경조사 중 화환 · 근조기 · 물품이
         함께 나가는 건</b>을 접수하는 양식입니다. 별표 2 에서
         <b>물품 ○ 인 대상은 아래 7가지이며, 모두 「사망」 구분</b>입니다.
@@ -2207,7 +2307,7 @@ padding-left:6px!important;
       <!-- 단가 — 「얼마짜리가 나가는가」가 지침 어디에도 없었습니다.
            근거는 구매 요령이 아니라 휴가·휴직 업무처리지침 <별표 2> 와 화환 예산입니다. -->
       <div class="guide-note">
-        <h4>💰 품목별 단가</h4>
+        <h4>품목별 단가</h4>
         <ul>
           <li>축하화환 <b>75,000</b> · 근조화환 <b>75,000</b> · BS_근조화환(임직원 부고) <b>70,000</b>
             · 쌀화환 <b>80,000</b> · 서양란 <b>100,000</b> · 축하화분 <b>100,000</b>
@@ -3887,7 +3987,8 @@ async function uploadPhotos(files){
   try{
     for(const f of files){
       const data = await shrinkImage(f, 1600, 0.82);
-      const res = await fetch('/api/photo', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ user: state.user, data }) });
+      const thumb = await shrinkImage(f, 240, 0.6);   // 수요부서 확인 화면용 썸네일(약 10~20KB) — 원본과 같은 이름 + .t.jpg
+      const res = await fetch('/api/photo', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ user: state.user, data, thumb }) });
       const j = await res.json().catch(() => ({}));
       if(!res.ok || !j.ok) throw new Error(j.message || ('HTTP ' + res.status));
       r.photos = (Array.isArray(r.photos) ? r.photos : []).concat(j.path);

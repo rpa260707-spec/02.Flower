@@ -35,6 +35,18 @@
   footer{ text-align:center; font-size:12px; color:var(--mute); padding:20px 10px 30px; }
   @media (max-width:560px){ .row{ grid-template-columns:1fr auto; } .dd{ grid-column:1 / -1; } }
 </style>
+<!-- 화면 구성 참고: "SCM(Supply Chain Management)" by Mathias Abdissa Mengesha, figma.com/community/file/1354682817335330954, CC BY 4.0 — 색과 구성을 FITI 에 맞게 바꿈 -->
+<style id="fiti-scm">
+:root{--f-bg:#f3f5f8;--f-panel:#fff;--f-soft2:#f7f9fb;--f-line:#dfe5ec;--f-text:#1b2a3d;--f-mid:#43546a;--f-mute:#5d6b7c;--f-acc:#0052a4;--f-btn:#0052a4;--f-soft:#dcebf8;--f-head:#12305a;--f-rail:#00427f;--bg:#f3f5f8;--paper:#f3f5f8;--panel:#fff;--card:#fff;--surface:#fff;--sheet:#fff;--surface-2:#f7f9fb;--sheet-2:#f7f9fb;--line:#dfe5ec;--border:#dfe5ec;--rule:#dfe5ec;--rule-soft:#dfe5ec;--border-strong:#dfe5ec;--line-2:#dfe5ec;--text:#1b2a3d;--ink:#1b2a3d;--text-2:#43546a;--ink2:#43546a;--ink-mid:#43546a;--body:#43546a;--muted:#5d6b7c;--mute:#5d6b7c;--text-3:#5d6b7c;--ink-dim:#5d6b7c;--text-muted:#5d6b7c;--accent:#0052a4;--blue:#0052a4;--acc:#0052a4;--teal:#0052a4;--accent-2:#0052a4;--accent-strong:#0052a4;--teal-ink:#0052a4;--brand:#0052a4;--brand-2:#0052a4;--bid:#0052a4;--lease:#0052a4;--accent-soft:#dcebf8;--soft:#dcebf8;--blue-light:#dcebf8;--teal-soft:#dcebf8;--brand-soft:#dcebf8;--blue-bg:#dcebf8;--bid-soft:#dcebf8;--shadow:0 1px 4px rgba(16,36,64,0.12);--radius:6px}
+
+body{background:var(--f-bg)!important;background-image:none!important;color:var(--f-text)}
+
+header{box-shadow:none}header h1{color:inherit!important}h1,h2{color:var(--f-head)}h1 em{background:none!important;-webkit-text-fill-color:currentColor;color:var(--f-acc)!important}.btn{border-radius:999px}.card,.panel,.facts{border-radius:6px}
+header{background:#fff!important;color:var(--f-head)!important;box-shadow:0 1px 4px rgba(16,36,64,.12)!important;border-top:4px solid var(--f-acc);padding:18px max(16px,calc(50% - 424px))!important}header h1{font-size:21px!important;font-weight:700!important}header p{color:var(--f-mute);opacity:1!important;font-size:13px!important}
+main{padding-top:24px!important}.bar input{border-radius:999px!important;border-color:#c6d1de!important;padding:12px 20px!important}.chip{padding:8px 16px!important;border-color:#c6d1de!important;font-weight:600;color:var(--f-mid)}.chip.on{background:var(--f-btn)!important;border-color:var(--f-btn)!important;color:#fff!important}
+.note{font-size:14px!important}.row,.row.hit{border:0!important;border-radius:6px!important;box-shadow:0 1px 4px rgba(16,36,64,.14)!important;padding:18px 20px!important}.dd{font-weight:700!important;font-size:17px!important;color:var(--f-head)}.dd small{font-size:13px!important}.it b{font-size:16px!important;font-weight:700}.it span{font-size:14px!important}.st{font-size:13.5px!important;padding:6px 14px!important}.st.req{background:var(--f-soft)!important;color:var(--f-acc)!important}
+.ph{border-top:1px solid var(--f-line);padding-top:12px;margin-top:10px!important;font-size:13px!important}.ph img{width:84px!important;height:84px!important;border-radius:6px!important;opacity:1!important}.empty{background:#fff;border-radius:6px;box-shadow:0 1px 4px rgba(16,36,64,.14);padding:44px 20px!important;line-height:1.7}
+</style>
 </head>
 <body>
 <header>
