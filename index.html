@@ -1512,7 +1512,7 @@ main{padding:10px!important}.hero-sub{display:none!important}.hero-toolbar{width
 #charts-slider.charts{gap:10px!important;align-items:stretch!important;touch-action:pan-x pan-y!important;scroll-behavior:auto!important;overscroll-behavior-x:contain}#charts-slider.charts .panel{flex:0 0 100%!important;width:100%!important;min-width:100%!important;max-width:100%!important;height:380px!important;padding:16px!important;border-radius:6px!important;scroll-snap-stop:always;overflow-y:auto!important}
 #charts-slider .panel .hint{display:none}#charts-slider .panel{display:flex!important;flex-direction:column}#charts-slider .panel>div{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}#charts-slider .barline{margin:0!important}section.panel:has(>.controls:not(.mobile-filter-open)){display:none}#refresh-data{grid-column:1/-1}#status-chart .barbg{height:16px!important}
 .upcoming .up-day{padding:0!important;border:0!important;background:none!important}.up-dayhead{padding:6px 2px}.up-row{grid-template-columns:auto minmax(0,1fr) auto!important;gap:4px 8px!important;padding:11px 12px!important;border-radius:6px!important}.up-row .up-time{font-size:13px}.up-row .up-item{font-size:14px}.up-row .status{grid-column:3!important;grid-row:1}.up-row :is(.up-who,.up-place){grid-column:1/-1!important;white-space:normal!important;font-size:13.5px!important;line-height:1.45}}
-
+h2:has(>.foldb){position:relative;padding-right:42px!important}.foldb{position:absolute;right:0;top:-4px;border:0;background:none;color:var(--f-mute);width:36px;height:32px;padding:0;cursor:pointer;display:inline-grid;place-items:center;border-radius:6px}.foldb:hover{background:var(--f-soft)}.foldb svg{width:18px;height:18px;transition:transform .15s}.folded>:not(h2){display:none!important}.folded .foldb svg{transform:rotate(-90deg)}.folded{align-self:start;min-height:0!important}.folded>h2{margin-bottom:0!important;border-bottom:0!important;padding-bottom:0!important}
 </style>
 </head>
 <body>
@@ -3392,12 +3392,12 @@ function renderAmountBarChart(selector, entries){
   const max=Math.max(1,...entries.map(e=>num(e[1])));
   $(selector).innerHTML = entries.length ? entries.map(([name,amount],idx)=>`<div class="barline"><div title="${escapeHtml(name)}">${escapeHtml(name)}</div><div class="barbg"><div class="bar" style="width:${Math.round(num(amount)/max*100)}%;background:${MONTH_COLORS[idx % MONTH_COLORS.length]}"></div></div><strong>${money(amount)}</strong></div>`).join('') : '<p class="hint">업로드된 데이터가 없습니다.</p>';
 }
-const STATUS_COLORS = {
-  pending: '#24b8c6',      // 배송준비
-  processing: '#f59e0b',   // 배송중
-  completed: '#126ec9',    // 배송요청
+const STATUS_COLORS = {   // 목록 꼬리표(.s-*)와 같은 계열 — 한쪽을 바꾸면 같이
+  pending: '#f59e0b',      // 배송준비
+  processing: '#126ec9',   // 배송중
+  completed: '#10b981',    // 배송요청
   issue: '#ef4444',        // 확인필요
-  cancelled: '#10b981'     // 배송완료
+  cancelled: '#94a3b8'     // 배송완료
 };
 
 function renderStatusBarChart(selector){
@@ -5590,6 +5590,17 @@ restoreLoginSession().then(restored=>{
     var sel = 'a[href*="procurement-portal"], a[data-portal]';
     document.querySelectorAll(sel).forEach(function (a) { a.href = window.FITI_PORTAL; });
   })();
+</script>
+<script>
+/* 구역 접기 · 펼치기 */
+(function(){var K='fiti.fold',st={};try{st=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+document.querySelectorAll('#app .panel,section.card').forEach(function(p){var h=p.querySelector(':scope>h2');if(!h)return;
+var c0=h.cloneNode(true);c0.querySelectorAll('small,label,button,select').forEach(function(x){x.remove()});var n=c0.textContent.trim().split('\n')[0].trim(),log=/변경 이력/.test(n);if(log)n='변경 이력';
+var b=document.createElement('button');b.type='button';b.className='foldb';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+function set(c){p.classList.toggle('folded',c);b.setAttribute('aria-expanded',String(!c));b.setAttribute('aria-label',n+(c?' 펼치기':' 접기'));b.title=c?'펼치기':'접기'}
+set(n in st?!!st[n]:log);
+b.onclick=function(e){e.stopPropagation();var c=!p.classList.contains('folded');set(c);st[n]=c;try{localStorage.setItem(K,JSON.stringify(st))}catch(x){}if(!c)window.dispatchEvent(new Event('resize'))};
+h.appendChild(b)})})();
 </script>
 </body>
 </html>
